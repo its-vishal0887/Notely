@@ -1,6 +1,7 @@
 const express = require('express');
-// const PORT = 
-// const port = 3000
+const dns = require('dns');
+const dbConnect = require('./utils/DBconnection.js');
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 require('dotenv').config();
 const PORT = process.env.PORT || 8000
 
@@ -12,4 +13,5 @@ app.get('/', (req, res)=>{
 
 app.listen(PORT, ()=>{
   console.log(`Server is running on ${PORT}`);
+  dbConnect();
 })
