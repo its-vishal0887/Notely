@@ -4,6 +4,8 @@ import logo from "../assets/logo.png";
 import { FcGoogle } from "react-icons/fc";
 import { auth , provider} from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
+import axios from "axios";
+import { serverUrl } from "../App";
 
 const Auth = () => {
   const handleGoogleAuth = async ()=>{
@@ -11,8 +13,11 @@ const Auth = () => {
       const response = await signInWithPopup(auth, provider)
       const User = response.user
       const name = User.displayName
-      const email = User.email
-      console.log(response);
+      const email = User.email;
+      const result = await axios.post(serverUrl + '/api/auth/google', {name, email},{
+        withCredentials:true
+      })
+      console.log(result.data);
     }
     catch(e){
       console.log(e);

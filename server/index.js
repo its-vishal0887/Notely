@@ -1,17 +1,43 @@
 const express = require('express');
 const dns = require('dns');
-const dbConnect = require('./utils/DBconnection.js');
-dns.setServers(["1.1.1.1", "8.8.8.8"]);
 require('dotenv').config();
+const dbConnect = require('./utils/DBconnection.js');
+const authRouter = require('./routes/auth.routes.js');
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const PORT = process.env.PORT || 8000
+const cookieParser = require('cookie-parser');
+const cors = require("cors");
+const userRouter = require('./routes/user.route.js');
 
 const app = express();
+
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+}));
+
+// app.use(express.json());
+app.use(express.json());
+app.use(cookieParser());
 
 app.get('/', (req, res)=>{
   res.json({message:"Notely AI Backend Runnig"})
 })
 
-app.listen(PORT, ()=>{
-  console.log(`Server is running on ${PORT}`);
-  dbConnect();
-})
+app.use("/api/auth", authRouter);
+app.use('/api/user', userRouter);
+
+const startServer = async () => {
+  try {
+    await dbConnect();
+    app.listen(PORT, ()=>{
+      console.log(`Server is running on ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exitCode = 1;
+  }
+};
+
+startServer();
