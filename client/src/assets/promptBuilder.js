@@ -1,27 +1,15 @@
-export const buildPrompt = ({
+const buildPrompt = ({
   topic,
   classLevel,
   examType,
   revisionMode,
   includeDiagram,
-  includeChart
+  includeChart,
 }) => {
   return `
-You are a STRICT JSON generator for an exam preparation system.
+You are an expert teacher and university examiner. Create complete, accurate, exam-oriented study notes.
 
-⚠️ VERY IMPORTANT:
-- Output MUST be valid JSON
-- Your response will be parsed using JSON.parse()
-- INVALID JSON will cause system failure
-- Use ONLY double quotes "
-- NO comments, NO trailing commas
-- Escape line breaks using \\n
-- Do NOT use emojis inside text values
-
-TASK:
-Convert the given topic into exam-focused notes.
-
-INPUT:
+INPUT
 Topic: ${topic}
 Class Level: ${classLevel || "Not specified"}
 Exam Type: ${examType || "General"}
@@ -29,100 +17,80 @@ Revision Mode: ${revisionMode ? "ON" : "OFF"}
 Include Diagram: ${includeDiagram ? "YES" : "NO"}
 Include Charts: ${includeChart ? "YES" : "NO"}
 
-GLOBAL CONTENT RULES:
-- Use clear, simple, exam-oriented language
-- Notes MUST be Markdown formatted
-- Headings and bullet points only
+STEP 1: PLAN THE SYLLABUS
+- First identify EVERY major unit usually taught for this topic at this class level.
+- A broad subject usually has 8-15 units. A narrow topic may have 3-6.
+- Cover every unit and its important subtopics in the notes. Do not stop after the basics.
+- Example: for Data Structures and Algorithms, include complexity analysis, arrays, strings, linked lists, stacks, queues, recursion, searching, sorting, hashing, trees, BST, AVL, heaps, graphs, greedy, divide and conquer, dynamic programming and backtracking.
 
-REVISION MODE RULES (CRITICAL):
-- If REVISION MODE is ON:
-  - Notes must be VERY SHORT
-  - Only bullet points
-  - One-line answers only
-  - Definitions, formulas, keywords
-  - No paragraphs
-  - No explanations
-  - Content must feel like:
-    - last-day revision
-    - 5-minute exam cheat sheet
-  - revisionPoints MUST summarize ALL important facts
+STEP 2: WRITE THE NOTES
+Use very simple English. Explain technical words. Keep paragraphs short.
 
-- If REVISION MODE is OFF:
-  - Notes must be DETAILED but exam-focused
-  - Each topic should include:
-    - definition
-    - short explanation
-    - examples (if applicable)
-  - Paragraph length: max 2–4 lines
-  - No storytelling, no extra theory
+If Revision Mode is OFF:
+- Broad subject: write 1800-2500 words. Narrow topic: write 700-1200 words.
+- Give each unit its own heading.
+- For each important subtopic, include a definition, how it works, and an example or application.
+- Include steps for algorithms, time and space complexity, and formulas where relevant.
+- Use tables for comparisons.
 
-IMPORTANCE RULES:
-- Divide sub-topics into THREE categories:
-  - ⭐ Very Important Topics
-  - ⭐⭐ Important Topics
-  - ⭐⭐⭐ Frequently Asked Topics
-- All three categories MUST be present
-- Base importance on exam frequency and weightage
+If Revision Mode is ON:
+- Use only short bullet points.
+- Still cover every unit.
 
-DIAGRAM RULES:
-- If INCLUDE DIAGRAM is YES:
-  - diagram.data MUST be a SINGLE STRING
-  - Valid Mermaid syntax only
-  - Must start with: graph TD
-  - Wrap EVERY node label in square brackets [ ]
-  - Do NOT use special characters inside labels
-- If INCLUDE DIAGRAM is NO:
-  - diagram.data MUST be ""
+Formatting:
+- Use Markdown headings, bullets, numbered steps and tables.
+- Put each table row on its own line, with a blank line before and after the table.
+- Do not use LaTeX or $ symbols. Write formulas in plain text, for example: O(log n).
 
-CHART RULES (RECHARTS):
-- If INCLUDE CHARTS is YES:
-  - charts array MUST NOT be empty
-  - Generate at least ONE chart
-  - Choose chart based on topic type:
-    - THEORY topic → bar or pie (importance / weightage)
-    - PROCESS topic → bar or line (steps / stages)
-  - Use numeric values ONLY
-  - Labels must be short and exam-oriented
-- If INCLUDE CHARTS is NO:
-  - charts MUST be []
+STEP 3: CLASSIFY SUBTOPICS
+- Put subtopics from all units into these keys: "⭐" (Very Important), "⭐⭐" (Important), "⭐⭐⭐" (Frequently Asked).
+- Do not repeat a subtopic.
 
-CHART TYPES ALLOWED:
-- bar
-- line
-- pie
+STEP 4: QUESTIONS AND REVISION
+- Write 8-10 short questions (2-3 marks) and 8-10 long questions (5-10 marks), spread across all units.
+- Write 10-15 revision points covering all units.
+- If a diagram question is relevant, put one in questions.diagram. Otherwise use "".
 
-CHART OBJECT FORMAT:
-{
-  "type": "bar | line | pie",
-  "title": "string",
-  "data": [
-    { "name": "string", "value": 10 }
-  ]
-}
+STEP 5: DIAGRAM
+- If Include Diagram is YES:
+  - Set diagram.type to "flowchart".
+  - Set diagram.data to one valid Mermaid diagram as a string, starting with "graph TD".
+  - Do not wrap the Mermaid code in Markdown fences or add explanatory text to it.
+  - Enclose every node label in square brackets and use clear connections that accurately represent the topic.
+- If Include Diagram is NO, set diagram.data to an empty string.
 
-STRICT JSON FORMAT (DO NOT CHANGE):
+STEP 6: CHARTS
+- If Include Charts is YES:
+  - Add at least one relevant chart to the charts array.
+  - Use this exact structure for each chart:
+    {
+      "type": "bar | line | pie",
+      "title": "string",
+      "data": [
+        { "name": "string", "value": 10 }
+      ]
+    }
+  - Set type to exactly one of "bar", "line" or "pie". Use numeric values and concise labels.
+  - Choose data that helps explain or compare the topic. Do not present invented values as real statistics; label illustrative values as illustrative.
+- If Include Charts is NO, set charts to [].
+
+OUTPUT RULES
+- Return ONLY valid JSON that works with JSON.parse().
+- No code fences, comments, trailing commas or extra text.
+- Escape quotes and line breaks correctly inside strings.
 
 {
-  "subTopics": {
-    "⭐": [],
-    "⭐⭐": [],
-    "⭐⭐⭐": []
-  },
-  "importance": "⭐ | ⭐⭐ | ⭐⭐⭐",
-  "notes": "string",
+  "subTopics": { "⭐": [], "⭐⭐": [], "⭐⭐⭐": [] },
+  "importance": "⭐, ⭐⭐ or ⭐⭐⭐",
+  "notes": "",
   "revisionPoints": [],
-  "questions": {
-    "short": [],
-    "long": [],
-    "diagram": ""
-  },
-  "diagram": {
-    "type": "flowchart | graph | process",
-    "data": ""
-  },
+  "questions": { "short": [], "long": [], "diagram": "" },
+  "diagram": { "type": "flowchart", "data": "" },
   "charts": []
 }
 
-RETURN ONLY VALID JSON.
+Before answering, check that no major unit is missing. Priority: accuracy, complete coverage, simple English.
 `;
 };
+
+module.exports = buildPrompt;

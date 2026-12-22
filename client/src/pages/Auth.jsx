@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
 import logo from "../assets/logo.png";
 import { FcGoogle } from "react-icons/fc";
@@ -6,30 +6,55 @@ import { auth , provider} from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import axios from "axios";
 import { serverUrl } from "../App";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../redux/userSlice";
 
 const Auth = () => {
+  const dispatch = useDispatch()
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [authError, setAuthError] = useState("");
+
   const handleGoogleAuth = async ()=>{
+    if (isSigningIn) return;
+
+    setIsSigningIn(true);
+    setAuthError("");
     try{
       const response = await signInWithPopup(auth, provider)
       const User = response.user
       const name = User.displayName
       const email = User.email;
+      if (!name || !email) {
+        throw new Error("Google did not provide a name and email address.");
+      }
+
       const result = await axios.post(serverUrl + '/api/auth/google', {name, email},{
         withCredentials:true
       })
-      console.log(result.data);
+      dispatch(setUserData(result.data))
     }
     catch(e){
       console.log(e);
+      const messages = {
+        "auth/popup-blocked": "Allow pop-ups for this site, then try signing in again.",
+        "auth/popup-closed-by-user": "The Google sign-in window was closed before sign-in completed.",
+        "auth/unauthorized-domain": "This site is not authorized for Google sign-in. Add its hostname in Firebase Authentication settings.",
+        "auth/operation-not-allowed": "Google sign-in is disabled. Enable the Google provider in Firebase Authentication settings.",
+        "auth/invalid-api-key": "Firebase rejected the API key. Check the client Firebase configuration.",
+        "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again.",
+      };
+      setAuthError(messages[e.code] || e.response?.data?.message || e.message || "Google sign-in failed. Please try again.");
+    } finally {
+      setIsSigningIn(false);
     }
   }
   return (
-    <div className="min-h-screen overflow-hidden bg-white text-black px-30">
+    <div className="min-h-screen overflow-hidden text-slate-900 px-30">
       <motion.header
         initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.5 }}
-        className="bg-gray-300 backdrop-blur-md backdrop-saturate-100 border border-white/30 rounded-2xl mt-10 py-4  shadow-[0_8px_32px_0_rgba(0,0,0,0.2)]"
+        className="bg-linear-to-br from-slate-100 via-gray-100 to-indigo-100/80 backdrop-blur-xl border border-white/70 rounded-2xl mt-10 py-4 shadow-[0_12px_36px_rgba(15,23,42,0.12)]"
       >
         <h1 className="relative flex h-10 items-center  ">
           <img src={logo} alt="Notely" className="absolute h-24 w-auto" />
@@ -48,6 +73,7 @@ const Auth = () => {
             Brighter Futures.
           </h1>
           <motion.button onClick={handleGoogleAuth}
+            disabled={isSigningIn}
             whileHover={{
               y: -10,
               rotateX: 8,
@@ -58,11 +84,16 @@ const Auth = () => {
               scale: 0.97,
             }}
             transition={{ type: "spring", stiffness: 200, damping: 18 }}
-            className="px-10 flex items-center gap-3 bg-gray-300 backdrop-blur-md backdrop-saturate-100 border border-white/30 rounded-2xl mt-10 py-4  shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] text-xl"
+            className="px-10 flex items-center gap-3 bg-linear-to-br from-slate-100 via-gray-100 to-indigo-100/80 backdrop-blur-xl border border-white/70 rounded-2xl mt-10 py-4 shadow-[0_12px_36px_rgba(15,23,42,0.12)] text-xl text-slate-900 disabled:cursor-wait disabled:opacity-70"
           >
             <FcGoogle />
-            Continue with Google
+            {isSigningIn ? "Signing in..." : "Continue with Google"}
           </motion.button>
+          {authError && (
+            <p role="alert" className="mt-4 max-w-xl rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {authError}
+            </p>
+          )}
           <p className="mt-6 max-w-xl text-lg bg-linear-to-br from-gray-900 via-gray-800 to-gray-700 bg-clip-text text-transparent">
             You get <span className="font-semibold"> 100 Free credits</span> to
             create exam notes, project notes, charts, graphs and download clean
@@ -120,7 +151,7 @@ function Feature({ icon, title, des, className = "" }) {
       //   scale: 0.97,
       // }}
       transition={{ type: "spring", stiffness: 200, damping: 18 }}
-      className={`relative rounded-2xl p-6 bg-gray-300 backdrop-blur-md backdrop-saturate-100 border border-white/30 shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] text-black ${className}`}
+      className={`relative rounded-2xl p-6 bg-linear-to-br from-slate-100 via-gray-100 to-indigo-100/80 backdrop-blur-xl border border-white/70 shadow-[0_12px_36px_rgba(15,23,42,0.12)] text-slate-900 ${className}`}
       style={{ transformStyle: "preserve-3d" }}
     >
       <div className="relateive z-10" style={{ transform: "translateZ(30px)" }}>

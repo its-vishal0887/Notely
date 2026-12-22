@@ -10,14 +10,25 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.22.0",
     "firebase": "^13.5.1",
+    "html2canvas-pro": "^2.6.9",
+    "jspdf": "^4.2.1",
+    "katex": "^0.19.1",
+    "mermaid": "^13.0.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
+    "react-markdown": "^10.1.0",
+    "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

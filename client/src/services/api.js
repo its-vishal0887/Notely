@@ -1,12 +1,13 @@
 import axios from "axios";
 import { serverUrl } from "../App";
+import { setUserData } from "../redux/userSlice";
 
-const getCurrentUser = async () => {
+export const getCurrentUser = async (dispatch) => {
   try {
     const result = await axios.get(serverUrl + "/api/user/currentuser", {
       withCredentials: true,
     });
-    console.log(result.data);
+    dispatch(setUserData(result.data.user));
   } catch (e) {
     if (e.response?.status === 400 || e.response?.status === 401) {
       return null;
@@ -15,4 +16,7 @@ const getCurrentUser = async () => {
   }
 };
 
-export default getCurrentUser;
+export const generateNotes = async (payload) => {
+  const res = await axios.post(serverUrl + "/api/notes/generate-notes", payload, { withCredentials: true });
+  return res.data;
+};

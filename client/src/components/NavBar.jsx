@@ -6,8 +6,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { serverUrl } from "../App";
 import { setUserData } from "../redux/userSlice";
+import { GiHamburgerMenu } from "react-icons/gi";
 
-const NavBar = () => {
+const NavBar = ({ showMenuButton = false, onMenuClick, isMenuOpen = false }) => {
   const [showCredits, setShowCredits] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const creditsMenuRef = useRef(null);
@@ -55,11 +56,23 @@ const NavBar = () => {
     >
       <div className="relative flex h-10 items-center justify-between px-1 sm:px-8">
         <img
+          onClick={()=>navigate("/")}
           src={logo}
           alt="Notely"
-          className="absolute left-5 h-24 w-auto sm:left-0"
+          className="absolute left-5 h-24 w-auto sm:left-0 cursor-pointer"
         />
         <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          {showMenuButton && (
+            <button
+              type="button"
+              aria-expanded={isMenuOpen}
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={onMenuClick}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/70 bg-white/70 text-xl text-slate-700 shadow-md transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:hidden"
+            >
+              <GiHamburgerMenu />
+            </button>
+          )}
           <div className="relative" ref={creditsMenuRef}>
             <motion.button
               type="button"

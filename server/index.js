@@ -8,6 +8,7 @@ const PORT = process.env.PORT || 8000
 const cookieParser = require('cookie-parser');
 const cors = require("cors");
 const userRouter = require('./routes/user.route.js');
+const notesRouter = require('./routes/generate.route.js');
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.get('/', (req, res)=>{
 
 app.use("/api/auth", authRouter);
 app.use('/api/user', userRouter);
+app.use('/api/notes', notesRouter);
 
 const startServer = async () => {
   try {
