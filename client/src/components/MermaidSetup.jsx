@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import mermaid from 'mermaid'
 
 mermaid.initialize({
@@ -6,60 +6,36 @@ mermaid.initialize({
   theme:"default"
 })
 
-const cleanMearmaidChart = (diagram) =>{
-  if(!diagram) return "";
-
-  let clean = diagram
-  .replace(/\r?\n/g, "\n")
-  .replace(/\//g, " ")
-  .replace(/\(/g, "")
-  .replace(/\)/g, "")
-  .replace(/:/g, "")
-  .replace(/,/g, "")
-
-  if(!clean.trim().startsWith("graph")){
-    clean = `graph TD\n${clean}`;
-  }
-  return clean;
-}
-
-const autoFixNodes = (diagram)=>{
-  let index = 0;
-  const used = new Map();
-
-  return diagram.replace(/\[(.*?)\]/g, (match, label)=>{
-    const key = label.trim();
-
-    if(used.has(key)){
-      return used.get(key);
-    }
-
-    index++;
-    const id = `N${id}["${key}"]`;
-
-    used.set(key, node);
-    return node;
-  })
-}
-
-
-
 const MermaidSetup = ({diagram}) => {
   const containerRef = useRef(null)
 
   useEffect(()=>{
 
     if(!diagram || !containerRef.current) return;
-    const safeChart = autoFixNodes(cleanMearmaidChart(diagram));
+    const safeChart = diagram
+      .trim()
+      .replace(/^```(?:mermaid)?\s*/i, "")
+      .replace(/\s*```$/, "");
+    const chart = /^(graph|flowchart)\s/i.test(safeChart)
+      ? safeChart
+      : `graph TD\n${safeChart}`;
 
     const renderDiagram = async ()=>{
       try{
         containerRef.current.innerHTML = "";
         const uniqueId = `mermaid-${Math.random().toString(36).substring(2,9)}`;
 
-        const {svg} = await mermaid.render(uniqueId, safeChart);
+        const {svg} = await mermaid.render(uniqueId, chart);
 
         containerRef.current.innerHTML = svg;
+        const renderedSvg = containerRef.current.querySelector("svg");
+        if (renderedSvg) {
+          renderedSvg.style.width = "100%";
+          renderedSvg.style.maxWidth = "none";
+          renderedSvg.style.height = "auto";
+          renderedSvg.style.maxHeight = "70vh";
+          renderedSvg.style.display = "block";
+        }
       }catch(e){
         console.error("Mermaid render failed: ", e);
       }
@@ -68,8 +44,8 @@ const MermaidSetup = ({diagram}) => {
   }, [diagram]);
   
   return (
-    <div className='bg-white border rounded-lg p-4 overflow-x-auto flex items-center justify-center'>
-      <div ref={containerRef} />
+    <div className='bg-white border rounded-lg p-4 overflow-x-auto'>
+      <div ref={containerRef} className='w-full min-h-44' />
     </div>
   )
 }

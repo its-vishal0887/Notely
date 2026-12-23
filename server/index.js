@@ -9,6 +9,7 @@ const cookieParser = require('cookie-parser');
 const cors = require("cors");
 const userRouter = require('./routes/user.route.js');
 const notesRouter = require('./routes/generate.route.js');
+const paymentRouter = require('./routes/payment.routes.js');
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.get('/', (req, res)=>{
 app.use("/api/auth", authRouter);
 app.use('/api/user', userRouter);
 app.use('/api/notes', notesRouter);
+app.use('/api', paymentRouter);
 
 const startServer = async () => {
   try {

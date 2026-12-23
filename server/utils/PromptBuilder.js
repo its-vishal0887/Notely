@@ -181,6 +181,8 @@ If Include Diagram is YES:
 - Use valid Mermaid syntax.
 - The diagram must start with graph TD.
 - Every node label must be enclosed in square brackets.
+- Give every node a meaningful, readable label; never use a bare node ID such as A, B or C as a visible node.
+- Node IDs are only internal references. For example, use A[Attraction Types] --> B[Physical Attraction].
 - Use short and simple node labels.
 - Represent the actual concept, process or architecture.
 - Avoid unnecessary nodes.

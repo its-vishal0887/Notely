@@ -1,16 +1,91 @@
 import { motion } from "motion/react";
-import React, { useState } from "react";
+import { useState } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { serverUrl } from "../App";
+import { updateCredits } from "../redux/userSlice";
 
 const Pricing = () => {
   const [selectedPrice, setSelectedPrice] = useState(null);
-  const [paying, setPaying] = useState(false);
-  const [payingAmount, setPayingAmount] = useState(null);
+  const [payingPlanId, setPayingPlanId] = useState(null);
+  const [paymentMessage, setPaymentMessage] = useState("");
+  const [paymentError, setPaymentError] = useState("");
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.user.userData);
 
-  const handlePaying = async (amount) => {
-    setPayingAmount(amount);
-    setPaying(true);
+  const handlePaying = async (planId) => {
+    setPaymentMessage("");
+    setPaymentError("");
+    setPayingPlanId(planId);
+
+    try {
+      const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (!key || !window.Razorpay) {
+        throw new Error("Razorpay checkout is not configured");
+      }
+
+      const { data: order } = await axios.post(
+        `${serverUrl}/api/create-order`,
+        { planId },
+        { withCredentials: true }
+      );
+
+      let checkoutFinished = false;
+      const checkout = new window.Razorpay({
+        key,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Notely.AI",
+        description: "Purchase credits",
+        order_id: order.order_id,
+        prefill: {
+          name: user?.name,
+          email: user?.email,
+        },
+        handler: async (response) => {
+          checkoutFinished = true;
+          try {
+            const { data } = await axios.post(
+              `${serverUrl}/api/verify-payment`,
+              response,
+              { withCredentials: true }
+            );
+            dispatch(updateCredits(data.credits));
+            setPaymentMessage("Payment successful. Your credits have been added.");
+          } catch (error) {
+            setPaymentError(
+              error.response?.data?.message || "Payment verification failed."
+            );
+          } finally {
+            setPayingPlanId(null);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            if (!checkoutFinished) {
+              setPaymentMessage("Checkout was closed before payment completed.");
+            }
+            setPayingPlanId(null);
+          },
+        },
+        theme: { color: "#4f46e5" },
+      });
+
+      checkout.on("payment.failed", (event) => {
+        checkoutFinished = true;
+        setPaymentError(
+          event.error?.description || "Payment failed. Please try again."
+        );
+      });
+      checkout.open();
+    } catch (error) {
+      setPaymentError(
+        error.response?.data?.message || error.message || "Unable to start checkout."
+      );
+      setPayingPlanId(null);
+    }
   };
 
   return (
@@ -33,11 +108,22 @@ const Pricing = () => {
         </p>
       </motion.div>
 
+      {paymentError && (
+        <p className="mb-4 text-center text-sm text-red-600" role="alert">
+          {paymentError}
+        </p>
+      )}
+      {paymentMessage && (
+        <p className="mb-4 text-center text-sm text-green-700" role="status">
+          {paymentMessage}
+        </p>
+      )}
+
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
         <PricingCard
           title="Starter"
           price="₹100"
-          amount={100}
+          planId="starter"
           credits="50 Credits"
           description="Perfect for quick revisions"
           features={[
@@ -49,14 +135,13 @@ const Pricing = () => {
           selectedPrice={selectedPrice}
           setSelectedPrice={setSelectedPrice}
           onBuy={handlePaying}
-          paying={paying}
-          payingAmount={payingAmount}
+          payingPlanId={payingPlanId}
         />
 
         <PricingCard
           title="Student"
           price="₹250"
-          amount={250}
+          planId="student"
           credits="150 Credits"
           description="Ideal for regular study sessions"
           popular
@@ -69,14 +154,13 @@ const Pricing = () => {
           selectedPrice={selectedPrice}
           setSelectedPrice={setSelectedPrice}
           onBuy={handlePaying}
-          paying={paying}
-          payingAmount={payingAmount}
+          payingPlanId={payingPlanId}
         />
 
         <PricingCard
           title="Pro"
           price="₹500"
-          amount={500}
+          planId="pro"
           credits="350 Credits"
           description="Best for intensive exam preparation"
           features={[
@@ -88,8 +172,7 @@ const Pricing = () => {
           selectedPrice={selectedPrice}
           setSelectedPrice={setSelectedPrice}
           onBuy={handlePaying}
-          paying={paying}
-          payingAmount={payingAmount}
+          payingPlanId={payingPlanId}
         />
       </div>
     </div>
@@ -99,7 +182,7 @@ const Pricing = () => {
 function PricingCard({
   title,
   price,
-  amount,
+  planId,
   credits,
   description,
   features,
@@ -107,11 +190,12 @@ function PricingCard({
   selectedPrice,
   setSelectedPrice,
   onBuy,
-  paying,
-  payingAmount,
+  payingPlanId,
 }) {
+  const amount = { starter: 100, student: 250, pro: 500 }[planId];
   const isSelected = selectedPrice === amount;
-  const isPayingThisCard = paying && payingAmount === amount;
+  const isPayingThisCard = payingPlanId === planId;
+  const isPaymentInProgress = payingPlanId !== null;
 
   return (
     <motion.div
@@ -147,22 +231,16 @@ function PricingCard({
         type="button"
         onClick={(event) => {
           event.stopPropagation();
-          onBuy(amount);
+          onBuy(planId);
         }}
-        disabled={isPayingThisCard}
+        disabled={isPaymentInProgress}
         className={`w-full mt-5 py-2 rounded-lg font-medium transition ${
           isPayingThisCard
             ? "bg-gray-300 cursor-not-allowed"
-            : isSelected
-              ? "bg-black text-white"
-              : "bg-indigo-600 text-white hover:bg-indigo-700"
+            : "bg-indigo-600 text-white hover:bg-indigo-700"
         }`}
       >
-        {isPayingThisCard
-          ? "Processing..."
-          : isSelected
-            ? "Buy Now"
-            : "Select Plan"}
+        {isPayingThisCard ? "Processing..." : "Buy Now"}
       </button>
 
       <ul className="mt-5 space-y-2 text-sm text-gray-600">
