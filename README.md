@@ -16,8 +16,7 @@ Generate structured, exam-ready notes with Markdown, LaTeX math, Mermaid diagram
 [![Gemini AI](https://img.shields.io/badge/Google-Gemini_AI-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Razorpay](https://img.shields.io/badge/Razorpay-Payments-0C2451?style=for-the-badge&logo=razorpay&logoColor=white)](https://razorpay.com/)
 
-[Features](#-features) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [Project Structure](#-project-structure) • [Getting Started](#-getting-started) • [API Endpoints](#-api-endpoints) • [Deployment](#-deployment) 
-<div align="center">
+[Features](#-features) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [Project Structure](#-project-structure) • [Getting Started](#-getting-started) • [API Endpoints](#-api-endpoints) • [Deployment](#-deployment)
 
 [🚀 Live Demo](https://notely-client-70lh.onrender.com/)
 
