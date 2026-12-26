@@ -9,8 +9,7 @@ import Notes from './pages/Notes';
 import Pricing from './pages/Pricing';
 
 
-export const serverUrl = "https://notelyserver-1.onrender.com";
-
+export const serverUrl = import.meta.env.VITE_SERVER_URL || "http://localhost:3000";
 const App = () => {
   const dispatch = useDispatch();
   useEffect(()=>{
