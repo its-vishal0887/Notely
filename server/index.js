@@ -14,9 +14,8 @@ const paymentRouter = require('./routes/payment.routes.js');
 const app = express();
 
 app.use(cors({
-  origin: "https://notely-client-70lh.onrender.com",
+  origin: [process.env.CLIENT_URL, "http://localhost:5173"].filter(Boolean),
   credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
 }));
 
 // app.use(express.json());
