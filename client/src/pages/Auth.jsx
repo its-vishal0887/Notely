@@ -42,6 +42,7 @@ const Auth = () => {
         "auth/operation-not-allowed": "Google sign-in is disabled. Enable the Google provider in Firebase Authentication settings.",
         "auth/invalid-api-key": "Firebase rejected the API key. Check the client Firebase configuration.",
         "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again.",
+        "ERR_NETWORK": `Could not reach the server (${serverUrl}). Make sure the backend is running and CORS allows this origin.`,
       };
       setAuthError(messages[e.code] || e.response?.data?.message || e.message || "Google sign-in failed. Please try again.");
     } finally {

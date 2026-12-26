@@ -4,7 +4,7 @@ require('dotenv').config();
 const dbConnect = require('./utils/DBconnection.js');
 const authRouter = require('./routes/auth.routes.js');
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
-const PORT = process.env.PORT || 8000
+const PORT = process.env.PORT || 3000
 const cookieParser = require('cookie-parser');
 const cors = require("cors");
 const userRouter = require('./routes/user.route.js');
@@ -12,9 +12,18 @@ const notesRouter = require('./routes/generate.route.js');
 const paymentRouter = require('./routes/payment.routes.js');
 
 const app = express();
+app.set("trust proxy", 1);
+
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]
+  .filter(Boolean)
+  .map((origin) => origin.trim().replace(/\/+$/, ""));
 
 app.use(cors({
-  origin: [process.env.CLIENT_URL, "http://localhost:5173"].filter(Boolean),
+  origin: allowedOrigins,
   credentials: true,
 }));
 

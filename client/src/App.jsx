@@ -9,7 +9,7 @@ import Notes from './pages/Notes';
 import Pricing from './pages/Pricing';
 
 
-export const serverUrl = import.meta.env.VITE_SERVER_URL || "http://localhost:3000";
+export const serverUrl = (import.meta.env.VITE_SERVER_URL || "http://localhost:3000").trim().replace(/\/+$/, "");
 const App = () => {
   const dispatch = useDispatch();
   useEffect(()=>{
